@@ -1,0 +1,35 @@
+---
+dependencies: []
+
+galaxy_info:
+  role_name: openwebui_docker
+  namespace: bsmeding
+  author: bsmeding
+  description: Deploy Open WebUI (web interface for Ollama) via Docker container
+  company: "b@rtsmeding IT"
+  license: MIT
+  repository: https://github.com/bsmeding/ansbile_role_openwebui_docker
+  issue_tracker_url: https://github.com/bsmeding/ansbile_role_openwebui_docker/issues
+  min_ansible_version: "2.10"
+  platforms:
+    - name: Debian
+      versions:
+        - bullseye
+        - bookworm
+    - name: Ubuntu
+      versions:
+        - focal
+        - jammy
+        - noble
+    - name: Fedora
+      versions:
+        - all
+    - name: Archlinux
+      versions:
+        - all
+  galaxy_tags:
+    - openwebui
+    - ollama
+    - llm
+    - ai
+    - webui

@@ -1,0 +1,61 @@
+---
+# Open WebUI - ChatGPT-like web interface for Ollama (Docker)
+# Requires Ollama running. Run bsmeding.docker role first in playbook. and optional bsmeding.ollama role
+
+openwebui__name: open-webui
+# Use :cuda image + device_requests when openwebui__gpu: true. See https://docs.openwebui.com/
+openwebui__image: "ghcr.io/open-webui/open-webui:main"  # or :v0.8.8, :cuda for GPU
+openwebui__home: "/opt/{{ openwebui__name }}"
+openwebui__gpu: false  # When true: use openwebui__gpu_image and --gpus all (requires nvidia-container-toolkit)
+openwebui__gpu_image: "ghcr.io/open-webui/open-webui:cuda"  # Used when openwebui__gpu: true
+
+openwebui__container_state: started
+openwebui__pull_image: true
+openwebui__remove_existing_container: false
+openwebui__recreate: false  # Set true once to force fresh container (fixes stuck port mapping)
+openwebui__remove_existing_home_dir: false  # ONLY FOR AUTOMATED TEST!! WILL REMOVE ALL DATA!!!!
+
+openwebui__port: 8080
+openwebui__auth: false  # Set false for single-user mode (no login)
+openwebui__webui_url: ""  # Set to access URL when reaching from another machine (e.g. http://192.168.210.38:8080)
+# CORS: semicolon-separated. Auto-set from webui_url + localhost when webui_url set. Override for custom.
+openwebui__cors_allow_origin: ""  # e.g. "http://192.168.210.38:8080;http://localhost:8080"
+openwebui__firewall_allow: false
+
+openwebui__ollama_port: "11434"
+# For Docker: use host.docker.internal (container reaches host). Override when Ollama is on another host.
+openwebui__ollama_base_url: "http://host.docker.internal:{{ openwebui__ollama_port }}"
+# When false: env vars override DB on every restart (fixes "backend required" if DB has wrong config)
+openwebui__enable_persistent_config: true
+# Additional backend env vars (OPENAI_API_BASE, etc.) - merged into container env
+openwebui__env: {}
+
+openwebui__directories:
+  - path: "{{ openwebui__home }}"
+    mode: "0755"
+
+openwebui__ports:
+  - "{{ openwebui__port }}:8080"
+
+openwebui__container_networks:
+  - name: bridge
+
+openwebui__directory_volumes:
+  - "{{ openwebui__home }}:/app/backend/data"
+openwebui__file_volumes: []
+
+# When openwebui__gpu: true, use CUDA image and attach all GPUs. Override with custom device_requests if needed.
+openwebui__device_requests: []
+
+openwebui__log_driver: json-file
+openwebui__log_options:
+  max-size: "10M"
+  max-file: "5"
+
+# Built from openwebui__ollama_base_url, openwebui__auth, openwebui__webui_url, openwebui__enable_persistent_config
+# Additional vars via openwebui__env
+openwebui__default_env:
+  OLLAMA_BASE_URL: "{{ openwebui__ollama_base_url }}"
+  ENABLE_PERSISTENT_CONFIG: "{{ openwebui__enable_persistent_config | string | lower }}"
+  WEBUI_AUTH: "{{ openwebui__auth | string | lower }}"
+  HOST: "0.0.0.0"

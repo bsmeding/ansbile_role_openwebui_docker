@@ -1,0 +1,43 @@
+---
+- name: Verify Open WebUI Docker role
+  hosts: all
+  become: true
+  vars_files:
+    - ../../defaults/main.yml
+  tasks:
+    - name: Set molecule testing vars
+      ansible.builtin.set_fact:
+        openwebui__port: 18080
+
+    - name: Gather container info
+      community.docker.docker_container_info:
+        name: "{{ openwebui__name }}"
+      register: openwebui_container
+      failed_when: false
+
+    - name: Ensure container exists
+      ansible.builtin.fail:
+        msg: "Container {{ openwebui__name }} not found"
+      when: openwebui_container.container is not defined
+
+    - name: Assert container is running
+      ansible.builtin.assert:
+        that:
+          - openwebui_container.container.State.Running | default(false)
+        fail_msg: "Container {{ openwebui__name }} is not running"
+
+    - name: Wait for Open WebUI HTTP port
+      ansible.builtin.wait_for:
+        host: "127.0.0.1"
+        port: "{{ openwebui__port }}"
+        state: started
+        timeout: 300
+        delay: 10
+
+    - name: Check Open WebUI web responds
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ openwebui__port }}/"
+        method: GET
+      register: openwebui_web
+      failed_when: openwebui_web.status not in [200, 301, 302]
+      changed_when: false
