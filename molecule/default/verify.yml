@@ -33,6 +33,8 @@
         state: started
         timeout: 300
         delay: 10
+      delegate_to: localhost
+      become: false
 
     - name: Check Open WebUI web responds
       ansible.builtin.uri:
@@ -41,3 +43,5 @@
       register: openwebui_web
       failed_when: openwebui_web.status not in [200, 301, 302]
       changed_when: false
+      delegate_to: localhost
+      become: false
