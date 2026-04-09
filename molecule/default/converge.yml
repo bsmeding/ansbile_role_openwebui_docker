@@ -1,8 +1,12 @@
 ---
 - name: Converge
   hosts: all
+  become: true
 
   vars:
+    # Molecule uses the GitHub runner Docker socket; do not start/restart docker.service inside the instance.
+    docker_service_manage: false
+    docker_add_repo: false
     openwebui__port: 18080
     openwebui__remove_existing_home_dir: true
 
@@ -13,6 +17,22 @@
         cache_valid_time: 600
       when: ansible_facts.os_family == 'Debian'
       changed_when: false
+
+    - name: Check if Docker socket exists
+      ansible.builtin.stat:
+        path: /var/run/docker.sock
+      register: docker_socket
+
+    - name: Fail if Docker socket is unavailable
+      ansible.builtin.fail:
+        msg: "Docker socket not available inside Molecule instance."
+      when: not docker_socket.stat.exists
+
+    - name: Ensure Docker socket permissions are usable in CI
+      ansible.builtin.file:
+        path: /var/run/docker.sock
+        mode: "0666"
+      when: docker_socket.stat.exists
 
   roles:
     - role: bsmeding.docker
