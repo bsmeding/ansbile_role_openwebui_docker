@@ -8,7 +8,6 @@ galaxy_info:
   description: Deploy Open WebUI (web interface for Ollama) via Docker container
   company: "b@rtsmeding IT"
   license: MIT
-  repository: https://github.com/bsmeding/ansbile_role_openwebui_docker
   issue_tracker_url: https://github.com/bsmeding/ansbile_role_openwebui_docker/issues
   min_ansible_version: "2.10"
   platforms:
