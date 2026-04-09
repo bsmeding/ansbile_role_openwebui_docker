@@ -15,6 +15,7 @@
     path: "{{ openwebui__home }}"
   when: openwebui__remove_existing_home_dir
   become: true
+  changed_when: false
 
 - name: Ensure old Open WebUI systemd service is stopped and disabled
   ansible.builtin.systemd:
@@ -43,6 +44,7 @@
     group: "{{ item.group | default(docker_gid) | default('root') }}"
   with_items: "{{ openwebui__directories }}"
   become: true
+  changed_when: false
 
 - name: Set Open WebUI image and device_requests (GPU or default)
   ansible.builtin.set_fact:
